@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.Json;
 
 namespace Chat_WPF
@@ -42,15 +41,6 @@ namespace Chat_WPF
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path));
             File.WriteAllText(_path, JsonSerializer.Serialize(contacts.ToList()));
-        }
-
-        /// <summary>Bir yazışmanı adi mətn kimi qaytarır (faylda saxlamaq üçün).</summary>
-        public static string ToText(ChatContact contact)
-        {
-            var text = new StringBuilder();
-            foreach (var message in contact.Messages)
-                text.AppendLine($"[{message.Time:dd.MM.yyyy HH:mm}] {(message.IsMine ? "Mən" : contact.Name)}: {message.Text}");
-            return text.ToString();
         }
 
         private static List<ChatContact> CreateSample()
