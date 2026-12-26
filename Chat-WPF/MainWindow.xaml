@@ -5,7 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Chat_WPF"
         mc:Ignorable="d"
-        Title="Telegram" Height="450" Width="800">
+        Title="Telegram" Height="450" Width="800" MinHeight="350" MinWidth="600"
+        Closing="Window_Closing">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -22,6 +23,8 @@
                     Background="Transparent"
                     HorizontalContentAlignment="Left"
                     BorderThickness="0"
+                    ToolTip="Kontaktları gizlət və ya göstər"
+                    Click="MenuButton_Click"
                     Cursor="Hand" Height="Auto">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -53,15 +56,19 @@
                     <ColumnDefinition Width="2*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Label Grid.Column="0"
+                <TextBlock Grid.Column="0"
                        DockPanel.Dock="Left"
                        Foreground="White"
                        FontSize="15"
-                       Content=" Gary Ishden tanis"
+                       Text="{Binding SelectedItem.Name, ElementName=ContactList}"
+                       Margin="8,0,0,0"
+                       TextTrimming="CharacterEllipsis"
                        VerticalAlignment="Center"/>
                 <Button Grid.Column="1"
                         Background="Transparent"
                         BorderThickness="0"
+                        ToolTip="Yazışmanı faylda saxla"
+                        Click="SaveButton_Click"
                         Cursor="Hand">
                     <Rectangle Height="25"
                                Width="35">
@@ -73,6 +80,8 @@
                 <Button Grid.Column="2"
                         Background="Transparent"
                         BorderThickness="0"
+                        ToolTip="Zəng et"
+                        Click="CallButton_Click"
                         Cursor="Hand">
                     <Rectangle Height="40"
                                Width="40">
@@ -88,15 +97,15 @@
         <Grid Grid.Row="1"
               Background="#fff">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Name="ContactsColumn" Width="3*"/>
                 <ColumnDefinition Width="1"/>
                 <ColumnDefinition Width="6*"/>
             </Grid.ColumnDefinitions>
 
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="2*"/>
-                    <RowDefinition Height="10*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
                 <TextBox
@@ -108,10 +117,11 @@
                     Text="Search"
                     FontSize="20"
                     HorizontalContentAlignment="Center" 
-                    Margin="5,5,5,20" 
+                    Margin="5" 
                     RenderTransformOrigin="0.5,0.5"
-                    MouseEnter="usernameText_MouseEnter"
-                    MouseLeave="usernameText_MouseLeave"
+                    GotKeyboardFocus="usernameText_GotFocus"
+                    LostKeyboardFocus="usernameText_LostFocus"
+                    TextChanged="usernameText_TextChanged"
                     >
                     <TextBox.Resources >
                         <Style TargetType="{x:Type Border}">
@@ -120,157 +130,32 @@
                     </TextBox.Resources>
                 </TextBox>
 
-                <UniformGrid Columns="1" Margin="0,46,0,0" Grid.RowSpan="2">
-                    <Button Background="Transparent"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Left" Height="Auto" Margin="0,5,0,0">
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="50*"/>
-                                <ColumnDefinition Width="69*"/>
-                                <ColumnDefinition Width="67*"/>
-                                <ColumnDefinition Width="44*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Ellipse Grid.Column="0" 
-                                     Width="50"
-                                     Height="50" Margin="0,-15,0,-11">
-                                <Ellipse.Fill>
-                                    <ImageBrush ImageSource="/Resource/man_1.jpg"
-                                                Stretch="Fill"/>
-                                </Ellipse.Fill>
-                            </Ellipse>
-                            <Grid Grid.Column="1" Grid.ColumnSpan="3">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="2*"/>
-                                    <RowDefinition Height="3*"/>
-                                </Grid.RowDefinitions>
-
-                                <Label Grid.Row="0"
-                                       Foreground="Black"
-                                       FontSize="11"
-                                       FontWeight="Bold"
-                                       Content="Hemid 2018 universitet kruqu" 
-                                       Margin="0,0,-13,0"/>
-                                <Label
-                                       Foreground="Black"
-                                       FontSize="15"
-                                       Content="Dermanin ola belke basim pis agriyir"
-                                       Margin="0,0,-12,0" 
-                                       Grid.Row="1"/>
+                <ListBox Name="ContactList"
+                         Grid.Row="1"
+                         BorderThickness="0"
+                         HorizontalContentAlignment="Stretch"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         SelectionChanged="ContactList_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,4" Cursor="Hand">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Width="50" Height="50" Margin="2,0,8,0">
+                                    <Ellipse.Fill>
+                                        <ImageBrush ImageSource="{Binding Image}" Stretch="Fill"/>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" Foreground="Black" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding LastMessage}" Foreground="Black" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
                             </Grid>
-                        </Grid>
-                    </Button>
-                    <Button Background="Transparent"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Left" 
-                            Height="Auto"
-                            Margin="0,5,0,-4"
-                            >
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3*"/>
-                                <ColumnDefinition Width="9*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Ellipse Grid.Column="0" 
-                                     Width="50"
-                                     Height="50">
-                                <Ellipse.Fill>
-                                    <ImageBrush ImageSource="/Resource/Man_2.jpg"
-                                                Stretch="Fill"/>
-                                </Ellipse.Fill>
-                            </Ellipse>
-                            <Grid Grid.Column="1">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="2*"/>
-                                    <RowDefinition Height="3*"/>
-                                </Grid.RowDefinitions>
-
-                                <Label Grid.Row="0"
-                                       Foreground="Black"
-                                       FontSize="15"
-                                       FontWeight="Bold"
-                                       Content="Farid Qurbanov"/>
-                                <Label Grid.Row="1"
-                                       Foreground="Black"
-                                       FontSize="15"
-                                       Content=" VAR GENCEDE BIDENE..." Margin="0,0,-12,0"/>
-                            </Grid>
-                        </Grid>
-                    </Button>
-                    <Button Background="Transparent"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Left" Height="Auto" Margin="0,3,0,5">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3*"/>
-                                <ColumnDefinition Width="9*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Ellipse Grid.Column="0" 
-                                     Width="50"
-                                     Height="50">
-                                <Ellipse.Fill>
-                                    <ImageBrush ImageSource="/Resource/Women_1.jpg"
-                                                Stretch="Fill"/>
-                                </Ellipse.Fill>
-                            </Ellipse>
-                            <Grid Grid.Column="1">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="2*"/>
-                                    <RowDefinition Height="3*"/>
-                                </Grid.RowDefinitions>
-
-                                <Label Grid.Row="0"
-                                       Foreground="Black"
-                                       FontSize="15"
-                                       FontWeight="Bold"
-                                       Content="Lara Croft"/>
-                                <Label Grid.Row="1"
-                                       Foreground="Black"
-                                       FontSize="15"
-                                       Content="BAGCADA ISHIM CIXDI BU..."/>
-                            </Grid>
-                        </Grid>
-                    </Button>
-                    <Button Background="Transparent"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Left" Height="Auto" Margin="0,-10,0,10">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3*"/>
-                                <ColumnDefinition Width="9*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Ellipse Grid.Column="0" 
-                                     Width="50"
-                                     Height="50">
-                                <Ellipse.Fill>
-                                    <ImageBrush ImageSource="/Resource/download.png"
-                                                Stretch="Fill"/>
-                                </Ellipse.Fill>
-                            </Ellipse>
-                            <Grid Grid.Column="1">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="2*"/>
-                                    <RowDefinition Height="3*"/>
-                                </Grid.RowDefinitions>
-
-                                <Label Grid.Row="0"
-                                       Foreground="Black"
-                                       FontSize="15"
-                                       FontWeight="Bold"
-                                       Content="C#"/>
-                                <Label Grid.Row="1"
-                                       Foreground="Black"
-                                       FontSize="15"
-                                       Content="C# NEDI????????????????????"/>
-                            </Grid>
-                        </Grid>
-                    </Button>
-                </UniformGrid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
             </Grid>
 
             <Border Grid.Column="1" Background="DarkGray"></Border>
@@ -283,51 +168,60 @@
                     </LinearGradientBrush>
                 </Grid.Background>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="8*"/>
-                    <RowDefinition Height="2*"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0" Margin="66,0,0,0">
-                    <Grid  Margin="0,0.4,-0.2,0.2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition/>
-                            <RowDefinition/>
-                            <RowDefinition/>
-                        </Grid.RowDefinitions>
-                        <Label Grid.Row="0" Background="White" Margin="10,10,301.2,28" Content="Salam Ayqa Veziyyet" FontSize="15" ></Label>
-                        <Label Grid.Row="1" Background="White" Margin="281,10,13.2,10" Content="Saqol de gorey yene ne &#xD;&#xA;ishin duhsub?))" FontSize="15" ></Label>
-                        <Label Grid.Row="2" Background="White" Margin="10,10,252.2,10" Content="Hec ayqam dedim halini  &#xD; sorushum ureym qurvan)))" FontSize="15" ></Label>
-                        <Label Grid.Row="3" Background="White" Margin="354,10,13.2,28" Content="Yaxshi. Oldu." FontSize="15"  ></Label>
-                    </Grid>
-                </Border>
-                <Grid Margin="0,268,0,0" Grid.RowSpan="2">
+                <ScrollViewer Name="MessageScroll" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding SelectedItem.Messages, ElementName=ContactList}" Margin="10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Name="Bubble" Background="White" CornerRadius="10" Padding="10,6" Margin="0,4" MaxWidth="330" HorizontalAlignment="Left">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Text}" FontSize="15" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding TimeText}" FontSize="10" Foreground="Gray" HorizontalAlignment="Right"/>
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsMine}" Value="True">
+                                        <Setter TargetName="Bubble" Property="HorizontalAlignment" Value="Right"/>
+                                        <Setter TargetName="Bubble" Property="Background" Value="#E3FFD5"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <Grid Grid.Row="1" Margin="10">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="339*"/>
-                        <ColumnDefinition Width="45*"/>
-                        <ColumnDefinition Width="52*"/>
-                        <ColumnDefinition Width="97*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0"
-                             Name="TextBoxCH"
+                    <TextBox Name="TextBoxCH"
                              Background="White"
                              BorderThickness="0"
                              Text="Write a message..."
-                             FontSize="15" Margin="75,10,45,11"                              
-                             Grid.ColumnSpan="2"
-                             MouseEnter="TextBoxCH_MouseEnter"
-                             MouseLeave="TextBoxCH_MouseLeave"></TextBox>
-                    <Button Grid.Column="1"
+                             Foreground="Gray"
+                             FontSize="15"
+                             Padding="8"
+                             MaxLength="2000"
+                             VerticalContentAlignment="Center"
+                             GotKeyboardFocus="TextBoxCH_GotFocus"
+                             LostKeyboardFocus="TextBoxCH_LostFocus"
+                             PreviewKeyDown="TextBoxCH_PreviewKeyDown"/>
+                    <Button Name="SendButton"
+                            Grid.Column="1"
                             Background="Transparent"
                             BorderThickness="0"
-                            Cursor="Hand" Height="Auto" Margin="0,10,97,10" Grid.ColumnSpan="3">
-                        <Ellipse Width="68"
-                                 Height="55" RenderTransformOrigin="0.599,1.027">
+                            ToolTip="Göndər"
+                            Click="SendButton_Click"
+                            Cursor="Hand" Margin="8,0,0,0">
+                        <Ellipse Width="50" Height="42">
                             <Ellipse.Fill>
-                                <ImageBrush ImageSource="/Resource/filled-sent.png" Stretch="Fill"/>                                
+                                <ImageBrush ImageSource="/Resource/filled-sent.png" Stretch="Uniform"/>
                             </Ellipse.Fill>
                         </Ellipse>
-                        
                     </Button>
                 </Grid>
             </Grid>
