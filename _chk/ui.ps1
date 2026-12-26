@@ -1,7 +1,7 @@
 ﻿Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,System.Drawing
 Add-Type @"
 using System; using System.Runtime.InteropServices;
-public class M { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,int e); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);}
+public class M { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,int e); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int cx,int cy,uint f); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);}
 "@
 $AE=[System.Windows.Automation.AutomationElement]; $TS=[System.Windows.Automation.TreeScope]
 New-Item -ItemType Directory -Force _shots | Out-Null
@@ -9,6 +9,7 @@ $script:n=0; $script:fail=0
 function Check($ok,$what){ if($ok){"PASS $what"}else{"FAIL $what";$script:fail++} }
 function Start-App($exe,$argList){ $env:DOTNET_ROLL_FORWARD='Major'; $wd=Split-Path $exe; if($argList){$p=Start-Process $exe -ArgumentList $argList -PassThru -WorkingDirectory $wd}else{$p=Start-Process $exe -PassThru -WorkingDirectory $wd}
  for($i=0;$i -lt 60;$i++){ Start-Sleep -Milliseconds 500; $p.Refresh(); if($p.HasExited){"FAIL exited code $($p.ExitCode)";$script:fail++;break}; if($p.MainWindowHandle -ne 0){break} }; Start-Sleep 2; return $p }
+function Top($p){ [M]::SetWindowPos($p.MainWindowHandle,[IntPtr](-1),0,0,0,0,3)|Out-Null; [M]::SetForegroundWindow($p.MainWindowHandle)|Out-Null; Start-Sleep -Milliseconds 300 }
 function Win($p){ $p.Refresh(); $AE::FromHandle($p.MainWindowHandle) }
 function PWins($p){ $c=New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty,$p.Id); $AE::RootElement.FindAll($TS::Children,$c) }
 function Find($w,$v,$by='any'){ $a=New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty,$v); $b=New-Object System.Windows.Automation.PropertyCondition($AE::AutomationIdProperty,$v); $c=New-Object System.Windows.Automation.OrCondition($a,$b); if($by -eq 'id'){$c=$b}; $w.FindFirst($TS::Descendants,$c) }
