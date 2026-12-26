@@ -6,7 +6,6 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
-using Microsoft.Win32;
 
 namespace Chat_WPF
 {
@@ -81,7 +80,10 @@ namespace Chat_WPF
         // ---------- Kontaktlar ----------
 
         private void ContactList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
-            => Dispatcher.BeginInvoke(new Action(MessageScroll.ScrollToEnd), System.Windows.Threading.DispatcherPriority.Background);
+        {
+            FilterMessages(Current);
+            Dispatcher.BeginInvoke(new Action(MessageScroll.ScrollToEnd), System.Windows.Threading.DispatcherPriority.Background);
+        }
 
         private void usernameText_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
@@ -100,27 +102,34 @@ namespace Chat_WPF
 
         // ---------- Yuxarıdakı düymələr ----------
 
-        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        // Açıq yazışmanın mesajlarında axtarış
+        private void SearchButton_Click(object sender, RoutedEventArgs e)
         {
-            if (Current == null)
+            bool open = ChatSearch.Visibility != Visibility.Visible;
+            ChatSearch.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            if (open)
+                ChatSearch.Focus();
+            else
+                ChatSearch.Clear();
+        }
+
+        private void ChatSearch_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) => FilterMessages(Current);
+
+        private void ChatSearch_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape)
+                SearchButton_Click(sender, e);
+        }
+
+        private void FilterMessages(ChatContact contact)
+        {
+            if (contact == null)
                 return;
 
-            var dialog = new SaveFileDialog
-            {
-                FileName = string.Join("_", Current.Name.Split(Path.GetInvalidFileNameChars())) + ".txt",
-                Filter = "Mətn faylı (*.txt)|*.txt"
-            };
-            if (dialog.ShowDialog(this) != true)
-                return;
-
-            try
-            {
-                File.WriteAllText(dialog.FileName, ChatStorage.ToText(Current));
-            }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-            {
-                MessageBox.Show(this, "Fayl saxlanmadı: " + ex.Message, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
+            string search = ChatSearch.Text.Trim();
+            CollectionViewSource.GetDefaultView(contact.Messages).Filter = search.Length == 0
+                ? (Predicate<object>)null
+                : item => ((ChatMessage)item).Text.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0;
         }
 
         private void CallButton_Click(object sender, RoutedEventArgs e)
